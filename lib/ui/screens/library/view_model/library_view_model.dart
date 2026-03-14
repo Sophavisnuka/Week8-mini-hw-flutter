@@ -7,6 +7,9 @@ class LibraryViewModel extends ChangeNotifier {
   final SongRepository songRepository;
   final PlayerState playerState;
   List<Song>? _songs;
+  bool isLoading = false;
+  String? error;
+
 
   LibraryViewModel({required this.songRepository, required this.playerState}) {
     playerState.addListener(notifyListeners);
@@ -25,10 +28,18 @@ class LibraryViewModel extends ChangeNotifier {
 
   void _init() async {
     // 1 - Fetch songs
-    _songs = await songRepository.fetchSongs();
-
-    // 2 - notify listeners
+    isLoading = true;
     notifyListeners();
+    try {
+      _songs = await songRepository.fetchSongs();
+      notifyListeners();
+    }catch(e){
+      error = e.toString();
+    }finally {
+      isLoading = false;
+      notifyListeners();
+    }
+
   }
 
   bool isSongPlaying(Song song) => playerState.currentSong == song;

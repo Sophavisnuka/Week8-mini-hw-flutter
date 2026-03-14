@@ -21,17 +21,21 @@ class LibraryContent extends StatelessWidget {
           Text("Library", style: AppTextStyles.heading),
           SizedBox(height: 50),
       
-          Expanded(
-            child: ListView.builder(
-              itemCount: mv.songs.length,
-              itemBuilder: (context, index) => SongTile(
-                song: mv.songs[index],
-                isPlaying: mv.isSongPlaying(mv.songs[index]) ,
-                onTap: () {
-                  mv.start(mv.songs[index]);
-                },
-              ),
-            ),
+            Expanded(
+            child: mv.isLoading
+              ? Center(child: CircularProgressIndicator())
+              : mv.error != null
+                ? Center(child: Text(mv.error!))
+                : ListView.builder(
+                    itemCount: mv.songs.length,
+                    itemBuilder: (context, index) => SongTile(
+                      song: mv.songs[index],
+                      isPlaying: mv.isSongPlaying(mv.songs[index]),
+                      onTap: () {
+                        mv.start(mv.songs[index]);
+                      },
+                    ),
+                  ),
           ),
         ],
       ),
